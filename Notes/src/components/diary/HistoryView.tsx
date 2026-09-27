@@ -35,63 +35,63 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
   };
 
   return (
-    <div className="flex-1 h-full overflow-y-auto bg-neutral-50 dark:bg-[#141416] p-4 sm:p-8 md:p-12 transition-colors duration-200">
-      <div className="max-w-4xl mx-auto space-y-8 pb-20">
+    <div className="flex-1 h-full overflow-y-auto bg-neutral-50 dark:bg-[#141416] p-4 sm:p-8 lg:p-12 transition-colors duration-200">
+      <div className="max-w-5xl xl:max-w-6xl mx-auto space-y-8 sm:space-y-10 pb-24">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200/60 dark:border-neutral-800/80 pb-6">
           <div>
-            <span className="text-xs font-bold tracking-wider text-amber-600 dark:text-amber-400 uppercase">
+            <span className="text-xs sm:text-sm font-bold tracking-wider text-amber-600 dark:text-amber-400 uppercase">
               Chronicles
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-neutral-900 dark:text-neutral-100 tracking-tight mt-1">
               Journal Timeline
             </h2>
-            <p className="text-xs text-neutral-400 mt-0.5">
+            <p className="text-sm sm:text-base text-neutral-500 dark:text-neutral-400 mt-1">
               Historical telemetry and reflections preserving original context.
             </p>
           </div>
 
           {/* Search Bar */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-3">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-3 pointer-events-none" />
+              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search reflections..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="py-2 pl-9 pr-3 text-xs bg-white dark:bg-[#1f1f23] border border-neutral-200 dark:border-neutral-700/80 rounded-xl outline-none focus:ring-2 focus:ring-amber-500/50 text-neutral-800 dark:text-neutral-200"
+                className="py-2.5 pl-10 pr-4 text-sm bg-white dark:bg-[#1c1c1f] border border-neutral-200 dark:border-neutral-700/80 rounded-2xl outline-none focus:ring-2 focus:ring-amber-500/50 text-neutral-800 dark:text-neutral-200 shadow-xs"
               />
             </div>
 
             {/* Filter */}
-            <div className="flex items-center p-1 rounded-xl bg-white dark:bg-[#1f1f23] border border-neutral-200 dark:border-neutral-700/80">
+            <div className="flex items-center p-1.5 rounded-2xl bg-white dark:bg-[#1c1c1f] border border-neutral-200 dark:border-neutral-700/80 shadow-xs">
               <button
                 onClick={() => setFilterType('all')}
-                className={`py-1 px-2.5 rounded-lg text-xs font-semibold ${
+                className={`py-1.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold ${
                   filterType === 'all'
                     ? 'bg-amber-500 text-white shadow-xs'
-                    : 'text-neutral-500'
+                    : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
                 All
               </button>
               <button
                 onClick={() => setFilterType('morning')}
-                className={`py-1 px-2.5 rounded-lg text-xs font-semibold ${
+                className={`py-1.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold ${
                   filterType === 'morning'
                     ? 'bg-amber-500 text-white shadow-xs'
-                    : 'text-neutral-500'
+                    : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
                 🌅 Morning
               </button>
               <button
                 onClick={() => setFilterType('evening')}
-                className={`py-1 px-2.5 rounded-lg text-xs font-semibold ${
+                className={`py-1.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold ${
                   filterType === 'evening'
                     ? 'bg-amber-500 text-white shadow-xs'
-                    : 'text-neutral-500'
+                    : 'text-neutral-500 hover:text-neutral-900'
                 }`}
               >
                 🌙 Evening
@@ -102,11 +102,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
 
         {/* Timeline Entries List */}
         {filteredEntries.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-[#1a1a1c] rounded-3xl border border-neutral-200/80 dark:border-neutral-800 text-neutral-400 text-xs">
+          <div className="p-10 text-center bg-white dark:bg-[#1c1c1f] rounded-3xl border border-neutral-200/80 dark:border-neutral-800 text-neutral-400 text-sm">
             No entries found matching criteria.
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {filteredEntries.map((entry) => {
               const excerpt =
                 entry.responses.howAreYou ||
@@ -119,56 +119,56 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
                 <div
                   key={entry.id}
                   onClick={() => setSelectedEntry(entry)}
-                  className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1a1a1c] border border-neutral-200/80 dark:border-neutral-800 hover:border-amber-400/60 dark:hover:border-amber-500/60 cursor-pointer transition-all shadow-xs space-y-3"
+                  className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#1c1c1f] border border-neutral-200/80 dark:border-neutral-800 hover:border-amber-400/80 dark:hover:border-amber-500/80 cursor-pointer transition-all shadow-sm hover:shadow-md space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 font-bold text-sm">
+                    <div className="flex items-center space-x-3.5">
+                      <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 font-bold text-base shadow-xs">
                         {entry.entryType === 'morning' ? (
-                          <Sun className="w-4 h-4 text-amber-500" />
+                          <Sun className="w-5 h-5 text-amber-500" />
                         ) : (
-                          <Moon className="w-4 h-4 text-indigo-400" />
+                          <Moon className="w-5 h-5 text-indigo-400" />
                         )}
                       </div>
                       <div>
-                        <div className="flex items-center space-x-2">
-                          <h4 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
+                        <div className="flex items-center space-x-2.5">
+                          <h4 className="font-extrabold text-base sm:text-lg text-neutral-900 dark:text-neutral-100">
                             {entry.date}
                           </h4>
-                          <span className="text-[10px] uppercase font-semibold text-neutral-400 font-mono">
+                          <span className="text-xs uppercase font-bold text-neutral-400 font-mono bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md">
                             {entry.mode} mode
                           </span>
                         </div>
-                        <span className="text-[11px] text-neutral-400 capitalize">
+                        <span className="text-xs text-neutral-400 capitalize font-medium">
                           {entry.entryType} Check-in
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2.5">
                       {entry.relationship?.reflected && (
                         <span
                           title="Relationship reflection included"
-                          className="p-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-500 text-xs"
+                          className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-500 text-xs"
                         >
-                          <Heart className="w-3.5 h-3.5 fill-current" />
+                          <Heart className="w-4 h-4 fill-current" />
                         </span>
                       )}
                       {entry.shutdown?.resumePoint && (
                         <span
                           title="Shutdown Resume Point"
-                          className="p-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 text-xs"
+                          className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 text-xs"
                         >
-                          <Lock className="w-3.5 h-3.5" />
+                          <Lock className="w-4 h-4" />
                         </span>
                       )}
-                      <ChevronRight className="w-4 h-4 text-neutral-400" />
+                      <ChevronRight className="w-5 h-5 text-neutral-400" />
                     </div>
                   </div>
 
                   {/* Compact Metrics Pills */}
                   {Object.keys(entry.metricValues).length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {Object.entries(entry.metricValues).map(([k, val]) => {
                         if (val === undefined || val === null) return null;
                         const displayVal =
@@ -176,7 +176,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
                         return (
                           <span
                             key={k}
-                            className="text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 px-2 py-0.5 rounded-lg flex items-center space-x-1"
+                            className="text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 px-3 py-1 rounded-xl flex items-center space-x-1.5"
                           >
                             <span>{getMetricName(k)}:</span>
                             <span className="text-amber-600 dark:text-amber-400 font-bold">
@@ -189,7 +189,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
                   )}
 
                   {/* Excerpt */}
-                  <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
+                  <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
                     {excerpt}
                   </p>
                 </div>
@@ -207,21 +207,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#1a1a1c] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl border border-neutral-200 dark:border-neutral-800"
+            className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white dark:bg-[#1c1c1f] rounded-3xl p-7 sm:p-9 space-y-7 shadow-2xl border border-neutral-200 dark:border-neutral-800"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+            <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                   {selectedEntry.entryType} • {selectedEntry.mode} Mode
                 </span>
-                <h3 className="font-extrabold text-xl text-neutral-900 dark:text-neutral-100">
+                <h3 className="font-black text-2xl text-neutral-900 dark:text-neutral-100 mt-0.5">
                   {selectedEntry.date}
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedEntry(null)}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                className="p-2 rounded-xl text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -229,15 +229,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
 
             {/* Metrics Snapshot */}
             {Object.keys(selectedEntry.metricValues).length > 0 && (
-              <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/60 dark:border-neutral-700/60 space-y-2">
+              <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/60 dark:border-neutral-700/60 space-y-3">
                 <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
                   Recorded Telemetry
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {Object.entries(selectedEntry.metricValues).map(([k, val]) => (
-                    <div key={k} className="text-xs">
+                    <div key={k} className="text-sm">
                       <span className="text-neutral-500 block truncate">{getMetricName(k)}</span>
-                      <span className="font-bold text-neutral-900 dark:text-neutral-100 text-sm">
+                      <span className="font-extrabold text-neutral-900 dark:text-neutral-100 text-base">
                         {val === true ? 'Yes' : val === false ? 'No' : String(val)}
                       </span>
                     </div>
@@ -247,7 +247,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
             )}
 
             {/* Written Responses */}
-            <div className="space-y-4 text-sm leading-relaxed">
+            <div className="space-y-5 text-base leading-relaxed">
               {Object.entries(selectedEntry.responses).map(([key, value]) => {
                 if (!value) return null;
                 const labels: Record<string, string> = {
@@ -264,11 +264,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
                   incubation: '💡 Incubation Idea:',
                 };
                 return (
-                  <div key={key} className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block">
+                  <div key={key} className="space-y-1.5">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400 block">
                       {labels[key] || key}
                     </span>
-                    <p className="text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                    <p className="text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap font-medium">
                       {value}
                     </p>
                   </div>
@@ -276,14 +276,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
               })}
             </div>
 
-            {/* Relationship Reflection (if present) */}
+            {/* Relationship Reflection */}
             {selectedEntry.relationship?.reflected && (
-              <div className="p-4 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 space-y-2 text-xs">
-                <div className="flex items-center space-x-1.5 text-rose-600 dark:text-rose-400 font-bold">
-                  <Heart className="w-3.5 h-3.5 fill-current" />
+              <div className="p-5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 space-y-2.5 text-sm">
+                <div className="flex items-center space-x-2 text-rose-600 dark:text-rose-400 font-bold">
+                  <Heart className="w-4 h-4 fill-current" />
                   <span>Relationship Reflection</span>
                 </div>
-                <div className="flex space-x-4 font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex space-x-5 font-semibold text-neutral-700 dark:text-neutral-300">
                   <span>Connection: {selectedEntry.relationship.connection}/10</span>
                   <span>Autonomy: {selectedEntry.relationship.autonomy}/10</span>
                   <span>Respect: {selectedEntry.relationship.respect}/10</span>
@@ -297,13 +297,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ entries, systemConfig 
               </div>
             )}
 
-            {/* Shutdown Resume Point (if present) */}
+            {/* Shutdown Resume Point */}
             {selectedEntry.shutdown?.resumePoint && (
-              <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40 text-xs space-y-1">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider text-[10px]">
+              <div className="p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40 text-sm space-y-1">
+                <span className="font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider text-xs">
                   Evening Resume Point Saved:
                 </span>
-                <p className="font-semibold text-neutral-900 dark:text-neutral-100">
+                <p className="font-bold text-neutral-900 dark:text-neutral-100 text-base">
                   "{selectedEntry.shutdown.resumePoint}"
                 </p>
               </div>

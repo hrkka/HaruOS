@@ -84,57 +84,57 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({ onOpenQuickCapture }) 
 
   return (
     <div className="flex-1 h-full flex flex-col overflow-hidden bg-neutral-50 dark:bg-[#141416]">
-      {/* Diary Sub-Navigation Bar */}
-      <div className="h-13 px-4 sm:px-8 border-b border-[#e3e3e8]/70 dark:border-[#2e2e32]/70 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-md flex items-center justify-between shrink-0 select-none overflow-x-auto">
-        <div className="flex items-center space-x-1 sm:space-x-1.5 py-1">
+      {/* Diary Sub-Navigation Bar - Scaled for MacBook Pro */}
+      <div className="h-15 sm:h-16 px-4 sm:px-8 border-b border-[#e3e3e8]/70 dark:border-[#2e2e32]/70 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-md flex items-center justify-between shrink-0 select-none overflow-x-auto">
+        <div className="flex items-center space-x-1.5 sm:space-x-2 py-1">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'dashboard'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xs'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <LayoutDashboard className="w-3.5 h-3.5" />
+            <LayoutDashboard className="w-4 h-4" />
             <span>Dashboard</span>
           </button>
 
           <button
             onClick={() => setActiveTab('entry')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'entry'
-                ? 'bg-amber-500 text-white shadow-xs'
+                ? 'bg-amber-500 text-white shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <PenLine className="w-3.5 h-3.5" />
+            <PenLine className="w-4 h-4" />
             <span>Check-in / Write</span>
           </button>
 
           <button
             onClick={() => setActiveTab('history')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'history'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xs'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <History className="w-3.5 h-3.5" />
+            <History className="w-4 h-4" />
             <span>Timeline</span>
           </button>
 
           <button
             onClick={() => setActiveTab('captures')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'captures'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xs'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <Feather className="w-3.5 h-3.5" />
+            <Feather className="w-4 h-4" />
             <span>Captures</span>
             {unprocessedCapturesCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4.5 h-4.5 rounded-full bg-amber-500 text-white text-[10px] flex items-center justify-center font-bold">
                 {unprocessedCapturesCount}
               </span>
             )}
@@ -142,25 +142,25 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({ onOpenQuickCapture }) 
 
           <button
             onClick={() => setActiveTab('reviews')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'reviews'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xs'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-4 h-4" />
             <span>Reviews</span>
           </button>
 
           <button
             onClick={() => setActiveTab('system')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
               activeTab === 'system'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-xs'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="w-4 h-4" />
             <span>My System</span>
           </button>
         </div>

@@ -222,56 +222,56 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-white dark:bg-[#151517] text-[#1c1c1e] dark:text-[#f2f2f7] antialiased select-none font-sans">
-      {/* GLOBAL HARUOS SUITE HEADER BAR */}
-      <header className="h-12 px-4 sm:px-6 bg-[#f7f7fa] dark:bg-[#18181b] border-b border-[#e3e3e8] dark:border-[#2e2e32] flex items-center justify-between shrink-0 select-none z-30">
+      {/* GLOBAL HARUOS SUITE HEADER BAR - Scaled for MacBook Pro & Responsive for Mobile */}
+      <header className="h-16 px-4 sm:px-8 bg-[#f7f7fa] dark:bg-[#18181b] border-b border-[#e3e3e8] dark:border-[#2e2e32] flex items-center justify-between shrink-0 select-none z-30">
         {/* Left: Suite Logo & Module Switcher */}
-        <div className="flex items-center space-x-3 sm:space-x-5">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-white font-bold text-xs shadow-xs">
+        <div className="flex items-center space-x-3 sm:space-x-6">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-white font-bold text-sm shadow-sm">
               🍎
             </div>
-            <span className="font-bold text-sm tracking-tight text-neutral-900 dark:text-neutral-100 hidden sm:inline">
+            <span className="font-bold text-base tracking-tight text-neutral-900 dark:text-neutral-100 hidden sm:inline">
               HaruOs
             </span>
           </div>
 
-          {/* Module Switcher Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-neutral-200/70 dark:bg-neutral-800/80 border border-neutral-300/40 dark:border-neutral-700/60">
+          {/* Module Switcher Tabs (Larger & More Readable) */}
+          <div className="flex items-center p-1 rounded-2xl bg-neutral-200/70 dark:bg-neutral-800/80 border border-neutral-300/40 dark:border-neutral-700/60 shadow-xs">
             <button
               onClick={() => setActiveModule('diary')}
-              className={`py-1 px-3 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              className={`py-1.5 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
                 activeModule === 'diary'
-                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5 text-amber-500" />
+              <BookOpen className="w-4 h-4 text-amber-500" />
               <span>Diary & Telemetry</span>
             </button>
 
             <button
               onClick={() => setActiveModule('notes')}
-              className={`py-1 px-3 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              className={`py-1.5 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
                 activeModule === 'notes'
-                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-xs'
+                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5 text-amber-500" />
+              <FileText className="w-4 h-4 text-amber-500" />
               <span>Notes</span>
             </button>
           </div>
         </div>
 
         {/* Right: Universal Quick Capture & Theme Toggle */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 sm:space-x-3">
           {/* Universal Capture Button */}
           <button
             onClick={() => setIsCaptureModalOpen(true)}
             title="Quick Capture (Cmd+Shift+C)"
-            className="py-1 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center space-x-1.5 border border-amber-500/30 transition-all active:scale-95"
+            className="py-2 px-3.5 sm:px-4.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-bold flex items-center space-x-2 border border-amber-500/30 transition-all active:scale-95 shadow-xs"
           >
-            <Feather className="w-3.5 h-3.5" />
+            <Feather className="w-4 h-4" />
             <span>+ Capture</span>
           </button>
 
@@ -279,9 +279,9 @@ export const App: React.FC = () => {
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
             title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
+            className="p-2 sm:p-2.5 rounded-xl text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
           >
-            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
           </button>
         </div>
       </header>
