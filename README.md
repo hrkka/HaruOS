@@ -4,6 +4,8 @@
 
 Built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **TipTap (ProseMirror)**, **KaTeX**, and a zero-Electron **native Swift `WKWebView` macOS app** that persists all data and pasted images locally on disk with zero cloud dependencies.
 
+> **Download for macOS (Apple Silicon & Intel, ~2 MB):** [Latest Universal DMG Release (`v1.0.0`)](https://github.com/hrkka/HaruOS/releases/latest)
+
 ---
 
 ## Key Features
