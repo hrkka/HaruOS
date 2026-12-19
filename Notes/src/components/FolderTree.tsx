@@ -10,6 +10,7 @@ import {
   Edit2,
 } from 'lucide-react';
 import type { Folder } from '../types/notes';
+import { useI18n } from '../i18n/I18nContext';
 
 interface FolderTreeProps {
   folders: Folder[];
@@ -30,6 +31,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
   onDeleteFolder,
   getNoteCount,
 }) => {
+  const { tr, trDynamic } = useI18n();
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({
     'f-personal': true,
     'f-projects': true,
@@ -85,7 +87,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
   const handleDelete = (folderId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setActiveMenuId(null);
-    if (confirm('Delete this folder and its subfolders? Notes will be moved to Quick Notes.')) {
+    if (confirm(tr('Delete this folder and its subfolders? Notes will be moved to Quick Notes.'))) {
       onDeleteFolder(folderId);
     }
   };
@@ -149,7 +151,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
                 className="w-full text-xs py-1 px-2 bg-white dark:bg-[#1c1c1e] border-2 border-amber-500 rounded-md outline-none text-black dark:text-white"
               />
             ) : (
-              <span className="truncate tracking-tight font-medium">{folder.name}</span>
+              <span className="truncate tracking-tight font-medium">{trDynamic(folder.name)}</span>
             )}
           </div>
 
@@ -159,7 +161,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
             <div className="hidden group-hover:flex items-center space-x-0.5">
               {/* Add Subfolder button */}
               <button
-                title="Add subfolder inside"
+                title={tr('Add subfolder inside')}
                 onClick={(e) => handleStartCreate(folder.id, e)}
                 className="p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/15 text-[#8e8e93] hover:text-[#1c1c1e] dark:hover:text-white transition-colors"
               >
@@ -168,7 +170,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
 
               {/* Menu options button */}
               <button
-                title="Folder options"
+                title={tr('Folder options')}
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveMenuId(isMenuOpen ? null : folder.id);
@@ -198,14 +200,14 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
                 className="w-full text-left px-3.5 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center space-x-2.5 text-[#3c3c43] dark:text-[#ebebf5]"
               >
                 <Plus className="w-4 h-4 text-neutral-500" />
-                <span>New Subfolder</span>
+                <span>{tr('New Subfolder')}</span>
               </button>
               <button
                 onClick={(e) => handleStartRename(folder, e)}
                 className="w-full text-left px-3.5 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center space-x-2.5 text-[#3c3c43] dark:text-[#ebebf5]"
               >
                 <Edit2 className="w-4 h-4 text-neutral-500" />
-                <span>Rename</span>
+                <span>{tr('Rename')}</span>
               </button>
               <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
               <button
@@ -213,7 +215,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
                 className="w-full text-left px-3.5 py-2 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center space-x-2.5 text-red-600 dark:text-red-400"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Delete Folder</span>
+                <span>{tr('Delete Folder')}</span>
               </button>
             </div>
           )}
@@ -229,7 +231,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
             <input
               type="text"
               autoFocus
-              placeholder="Subfolder name..."
+              placeholder={tr('Subfolder name...')}
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
               onBlur={handleConfirmCreate}
@@ -271,7 +273,7 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
           <input
             type="text"
             autoFocus
-            placeholder="Folder name..."
+            placeholder={tr('Folder name...')}
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             onBlur={handleConfirmCreate}

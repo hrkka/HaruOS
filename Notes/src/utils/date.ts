@@ -1,6 +1,11 @@
-export const formatNoteDate = (timestamp: number): string => {
+export const formatNoteDate = (
+  timestamp: number,
+  locale?: string,
+  yesterdayLabel: string = 'Yesterday'
+): string => {
   const date = new Date(timestamp);
   const now = new Date();
+  const loc = locale || undefined;
 
   // If today: format time (e.g., "3:45 PM")
   const isToday =
@@ -9,7 +14,7 @@ export const formatNoteDate = (timestamp: number): string => {
     date.getFullYear() === now.getFullYear();
 
   if (isToday) {
-    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return date.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
   }
 
   // If yesterday
@@ -21,27 +26,27 @@ export const formatNoteDate = (timestamp: number): string => {
     date.getFullYear() === yesterday.getFullYear();
 
   if (isYesterday) {
-    return 'Yesterday';
+    return yesterdayLabel;
   }
 
   // If within last 7 days
   const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
   if (diffDays < 7) {
-    return date.toLocaleDateString([], { weekday: 'short' });
+    return date.toLocaleDateString(loc, { weekday: 'short' });
   }
 
   // Same year
   if (date.getFullYear() === now.getFullYear()) {
-    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString(loc, { month: 'short', day: 'numeric' });
   }
 
   // Different year
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(loc, { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-export const formatDetailedDate = (timestamp: number): string => {
+export const formatDetailedDate = (timestamp: number, locale?: string): string => {
   const date = new Date(timestamp);
-  return date.toLocaleDateString([], {
+  return date.toLocaleDateString(locale || undefined, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

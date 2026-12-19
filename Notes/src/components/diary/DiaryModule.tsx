@@ -29,12 +29,14 @@ import {
   Feather,
   RefreshCw,
 } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface DiaryModuleProps {
   onOpenQuickCapture: () => void;
 }
 
 export const DiaryModule: React.FC<DiaryModuleProps> = ({ onOpenQuickCapture }) => {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<
     'dashboard' | 'entry' | 'history' | 'system' | 'captures' | 'reviews'
   >('dashboard');
@@ -83,58 +85,58 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({ onOpenQuickCapture }) 
   const unprocessedCapturesCount = captures.filter((c) => !c.processed).length;
 
   return (
-    <div className="flex-1 h-full flex flex-col overflow-hidden bg-neutral-50 dark:bg-[#141416]">
-      {/* Diary Sub-Navigation Bar - Scaled for MacBook Pro */}
-      <div className="h-15 sm:h-16 px-4 sm:px-8 border-b border-[#e3e3e8]/70 dark:border-[#2e2e32]/70 bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-md flex items-center justify-between shrink-0 select-none overflow-x-auto">
-        <div className="flex items-center space-x-1.5 sm:space-x-2 py-1">
+    <div className="flex-1 h-full flex flex-col overflow-hidden bg-white dark:bg-[#000000] text-black dark:text-white">
+      {/* Diary Sub-Navigation Bar - Industrial Hardware Style */}
+      <div className="h-15 sm:h-16 px-4 sm:px-8 border-b border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121214] flex items-center justify-between shrink-0 select-none overflow-x-auto">
+        <div className="flex items-center p-1 rounded-full bg-[#f4f4f6] dark:bg-[#1c1c1e] border border-neutral-300 dark:border-neutral-800 shadow-inner overflow-x-auto py-1 scrollbar-none">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'dashboard'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>Dashboard</span>
+            <LayoutDashboard className="w-4 h-4 text-[#b85d2b]" />
+            <span>{t.modules.diary.dashboardTab}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('entry')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'entry'
-                ? 'bg-amber-500 text-white shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-[#b85d2b] text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <PenLine className="w-4 h-4" />
-            <span>Check-in / Write</span>
+            <span>{t.modules.diary.writeTab}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('history')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'history'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <History className="w-4 h-4" />
-            <span>Timeline</span>
+            <span>{t.modules.diary.timelineTab}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('captures')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'captures'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <Feather className="w-4 h-4" />
-            <span>Captures</span>
+            <span>{t.modules.diary.capturesTab}</span>
             {unprocessedCapturesCount > 0 && (
-              <span className="w-4.5 h-4.5 rounded-full bg-amber-500 text-white text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4.5 h-4.5 rounded-full bg-[#b85d2b] text-white text-[10px] flex items-center justify-center font-bold">
                 {unprocessedCapturesCount}
               </span>
             )}
@@ -142,26 +144,26 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({ onOpenQuickCapture }) 
 
           <button
             onClick={() => setActiveTab('reviews')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'reviews'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <RefreshCw className="w-4 h-4" />
-            <span>Reviews</span>
+            <span>{t.modules.diary.reviewsTab}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('system')}
-            className={`py-2 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
+            className={`py-1.5 px-3.5 sm:px-4.5 rounded-full text-xs sm:text-sm font-black flex items-center space-x-2 transition-all shrink-0 ${
               activeTab === 'system'
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
             }`}
           >
             <Sliders className="w-4 h-4" />
-            <span>My System</span>
+            <span>{t.modules.diary.systemTab}</span>
           </button>
         </div>
       </div>

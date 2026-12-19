@@ -113,6 +113,9 @@ export interface JournalEntry {
     pattern?: string;
     invisibleMaintenance?: string;
     incubation?: string;
+    // State reflection integration
+    stateReflection?: string;
+    reflectedStateIds?: string[];
   };
   relationship?: RelationshipReflection;
   projectUpdates?: ProjectUpdate[];

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { Folder, Note, ViewFilter } from '../types/notes';
 import { formatNoteDate } from '../utils/date';
+import { useI18n } from '../i18n/I18nContext';
 
 interface NotesListProps {
   notes: Note[];
@@ -31,15 +32,16 @@ export const NotesList: React.FC<NotesListProps> = ({
   onTogglePin,
   onDeleteNote,
 }) => {
+  const { tr, trDynamic, languageMeta } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Determine title for the current view
-  let headerTitle = 'All Notes';
+  let headerTitle = tr('All Notes');
   if (currentFilter.type === 'pinned') {
-    headerTitle = 'Pinned Notes';
+    headerTitle = tr('Pinned Notes');
   } else if (currentFilter.type === 'folder') {
     const f = folders.find((item) => item.id === currentFilter.folderId);
-    headerTitle = f ? f.name : 'Folder';
+    headerTitle = f ? trDynamic(f.name) : tr('Folder');
   }
 
   // Filter notes based on view and search query
@@ -75,7 +77,7 @@ export const NotesList: React.FC<NotesListProps> = ({
 
   const getFolderName = (folderId: string): string => {
     const found = folders.find((f) => f.id === folderId);
-    return found ? found.name : 'Folder';
+    return found ? trDynamic(found.name) : tr('Folder');
   };
 
   const renderNoteCard = (note: Note) => {
@@ -103,7 +105,7 @@ export const NotesList: React.FC<NotesListProps> = ({
                 : 'text-[#1c1c1e] dark:text-[#f2f2f7]'
             }`}
           >
-            {note.title.trim() || 'Untitled Note'}
+            {note.title.trim() || tr('Untitled Note')}
           </h4>
 
           {/* Quick Action Buttons */}
@@ -113,7 +115,7 @@ export const NotesList: React.FC<NotesListProps> = ({
                 e.stopPropagation();
                 onTogglePin(note.id);
               }}
-              title={note.isPinned ? 'Unpin note' : 'Pin note to top'}
+              title={note.isPinned ? tr('Unpin note') : tr('Pin note to top')}
               className={`p-1.5 rounded-lg transition-colors ${
                 note.isPinned
                   ? 'text-amber-500 fill-amber-500'
@@ -126,11 +128,11 @@ export const NotesList: React.FC<NotesListProps> = ({
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                if (confirm('Delete this note?')) {
+                if (confirm(tr('Delete this note?'))) {
                   onDeleteNote(note.id);
                 }
               }}
-              title="Delete note"
+              title={tr('Delete note')}
               className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
@@ -141,10 +143,10 @@ export const NotesList: React.FC<NotesListProps> = ({
         {/* Date and snippet */}
         <div className="space-y-1">
           <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-            {formatNoteDate(note.updatedAt)}
+            {formatNoteDate(note.updatedAt, languageMeta.locale, tr('Yesterday'))}
           </div>
           <p className="text-[13px] text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
-            {snippet || 'No additional text'}
+            {snippet || tr('No additional text')}
           </p>
         </div>
 
@@ -168,11 +170,11 @@ export const NotesList: React.FC<NotesListProps> = ({
         </h2>
         <button
           onClick={onCreateNote}
-          title="New Note (Cmd+N)"
+          title={tr('New Note (Cmd+N)')}
           className="flex items-center space-x-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-semibold text-sm rounded-xl transition-all shadow-xs"
         >
           <SquarePen className="w-4 h-4" />
-          <span>New Note</span>
+          <span>{tr('New Note')}</span>
         </button>
       </div>
 
@@ -182,7 +184,7 @@ export const NotesList: React.FC<NotesListProps> = ({
           <Search className="w-4 h-4 text-neutral-400 absolute left-3 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search all notes..."
+            placeholder={tr('Search all notes...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[#eeeff2] dark:bg-[#252528] text-sm py-2 pl-9 pr-8 rounded-xl text-[#1c1c1e] dark:text-[#f2f2f7] placeholder-[#8e8e93] outline-none focus:ring-2 focus:ring-amber-500/60 transition-all"
@@ -202,9 +204,9 @@ export const NotesList: React.FC<NotesListProps> = ({
       <div className="flex-1 overflow-y-auto py-3">
         {filteredNotes.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-center px-6 text-[#8e8e93]">
-            <p className="text-sm font-semibold">No Notes Found</p>
+            <p className="text-sm font-semibold">{tr('No Notes Found')}</p>
             <p className="text-xs mt-1 text-neutral-400">
-              {searchQuery ? 'Try a different search query' : 'Click "+ New Note" above to write your first note'}
+              {searchQuery ? tr('Try a different search query') : tr('Click "+ New Note" above to write your first note')}
             </p>
           </div>
         ) : (
@@ -214,7 +216,7 @@ export const NotesList: React.FC<NotesListProps> = ({
               <div className="mb-4">
                 <div className="px-4 py-1.5 flex items-center space-x-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                   <Pin className="w-3.5 h-3.5 fill-current" />
-                  <span>Pinned</span>
+                  <span>{tr('Pinned')}</span>
                 </div>
                 {pinnedList.map(renderNoteCard)}
               </div>
@@ -225,7 +227,7 @@ export const NotesList: React.FC<NotesListProps> = ({
               <div>
                 {pinnedList.length > 0 && (
                   <div className="px-4 py-1.5 text-xs font-bold text-[#8e8e93] uppercase tracking-wider">
-                    Notes
+                    {tr('Notes')}
                   </div>
                 )}
                 {unpinnedList.map(renderNoteCard)}
@@ -240,7 +242,7 @@ export const NotesList: React.FC<NotesListProps> = ({
 
       {/* Footer Status */}
       <div className="h-10 px-4 border-t border-[#e3e3e8]/70 dark:border-[#2e2e32]/70 flex items-center justify-center text-xs text-[#8e8e93] bg-[#f8f8fa] dark:bg-[#161618]">
-        {filteredNotes.length} {filteredNotes.length === 1 ? 'Note' : 'Notes'}
+        {filteredNotes.length} {filteredNotes.length === 1 ? tr('Note') : tr('Notes')}
       </div>
     </div>
   );

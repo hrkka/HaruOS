@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   PanelLeft,
   Sun,
@@ -6,9 +6,17 @@ import {
   Feather,
   BookOpen,
   FileText,
+  Zap,
+  ClipboardCheck,
 } from 'lucide-react';
 import type { Folder, Note, ViewFilter } from './types/notes';
 import type { CaptureItem, SystemConfig } from './types/diary';
+import type {
+  HaruModule,
+  LanguageCode,
+  LocalAccount,
+  UserPreferences,
+} from './types/account';
 import {
   loadStoredFolders,
   saveStoredFolders,
@@ -20,27 +28,290 @@ import {
   loadCaptures,
   saveCaptures,
 } from './services/diaryStorage';
+import {
+  applyPreferencesToSuite,
+  createLocalAccount,
+  detectInitialLanguage,
+  getAvatarInitials,
+  loadActiveAccountId,
+  loadLocalAccounts,
+  saveActiveAccountId,
+  saveGuestLanguage,
+  updateLocalAccount,
+} from './services/accountStorage';
+import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { Sidebar } from './components/Sidebar';
 import { NotesList } from './components/NotesList';
 import { Editor } from './components/Editor';
 import { DiaryModule } from './components/diary/DiaryModule';
 import { QuickCaptureModal } from './components/diary/QuickCaptureModal';
+import { StateModule } from './components/state/StateModule';
+import { ReviewModule } from './components/review/ReviewModule';
+import { usePomodoro } from './hooks/usePomodoro';
+import { PomodoroHeaderControl } from './components/pomodoro/PomodoroHeaderControl';
+import { PomodoroFloatingWidget } from './components/pomodoro/PomodoroFloatingWidget';
+import { PomodoroCompletionToast } from './components/pomodoro/PomodoroCompletionToast';
+import { LandingPage } from './components/onboarding/LandingPage';
+import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
+import { AccountPreferencesModal } from './components/onboarding/AccountPreferencesModal';
 
 export const App: React.FC = () => {
-  // Suite Module Switcher ('notes' vs 'diary')
-  const [activeModule, setActiveModule] = useState<'notes' | 'diary'>(() => {
+  // Local Accounts & Session State
+  const [accounts, setAccounts] = useState<LocalAccount[]>(loadLocalAccounts);
+  const [activeAccountId, setActiveAccountId] = useState<string | null>(loadActiveAccountId);
+  const [guestLanguage, setGuestLanguage] = useState<LanguageCode>(detectInitialLanguage);
+  const [isReRunningWizard, setIsReRunningWizard] = useState(false);
+
+  // Dark mode state (persisted in localStorage, synced with active account preferences)
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('haruos_dark_mode');
+    if (saved !== null) {
+      return saved === 'true';
+    }
+    return false;
+  });
+
+  const activeAccount = useMemo(
+    () => accounts.find((a) => a.id === activeAccountId) || null,
+    [accounts, activeAccountId]
+  );
+
+  // Apply dark mode class to <html> element and sync native macOS titlebar if running in HaruOs.app
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('haruos_dark_mode', String(isDarkMode));
+    window.__HARUOS_NATIVE__?.setTheme?.(isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
+
+  const effectiveLanguage: LanguageCode = activeAccount
+    ? activeAccount.preferences.language
+    : guestLanguage;
+  const effectiveMeasurement = activeAccount
+    ? activeAccount.preferences.measurementSystem
+    : 'metric';
+  const effectiveTimeFormat = activeAccount
+    ? activeAccount.preferences.timeFormat
+    : '24h';
+
+  const handleChangeLanguage = useCallback(
+    (lang: LanguageCode) => {
+      setGuestLanguage(lang);
+      saveGuestLanguage(lang);
+      if (activeAccount) {
+        const updated: LocalAccount = {
+          ...activeAccount,
+          preferences: { ...activeAccount.preferences, language: lang },
+        };
+        setAccounts(updateLocalAccount(updated));
+      }
+    },
+    [activeAccount]
+  );
+
+  const handleToggleDarkMode = useCallback(() => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      if (activeAccount) {
+        const updated: LocalAccount = {
+          ...activeAccount,
+          preferences: {
+            ...activeAccount.preferences,
+            theme: next ? 'dark' : 'light',
+          },
+        };
+        setAccounts(updateLocalAccount(updated));
+      }
+      return next;
+    });
+  }, [activeAccount]);
+
+  const handleAuthenticated = (account: LocalAccount) => {
+    setAccounts(loadLocalAccounts());
+    setActiveAccountId(account.id);
+    saveActiveAccountId(account.id);
+    setIsDarkMode(account.preferences.theme === 'dark');
+    setIsReRunningWizard(false);
+    if (account.onboardingCompleted) {
+      applyPreferencesToSuite(account.preferences);
+    }
+  };
+
+  const handleQuickStartDemo = async () => {
+    const existing = loadLocalAccounts();
+    const demoEmail = 'local@haruos.app';
+    const found = existing.find((a) => a.email === demoEmail);
+    if (found) {
+      const updated: LocalAccount = {
+        ...found,
+        onboardingCompleted: true,
+        preferences: { ...found.preferences, language: guestLanguage },
+      };
+      setAccounts(updateLocalAccount(updated));
+      setActiveAccountId(updated.id);
+      saveActiveAccountId(updated.id);
+      applyPreferencesToSuite(updated.preferences);
+      setIsDarkMode(updated.preferences.theme === 'dark');
+      return;
+    }
+
+    const res = await createLocalAccount({
+      name: 'Haru Explorer',
+      email: demoEmail,
+      password: 'haruos-local-demo',
+      language: guestLanguage,
+      onboardingCompleted: true,
+    });
+    if (res.ok) {
+      applyPreferencesToSuite(res.account.preferences);
+      setAccounts(loadLocalAccounts());
+      setActiveAccountId(res.account.id);
+      setIsDarkMode(res.account.preferences.theme === 'dark');
+    }
+  };
+
+  const handleLivePreviewPreferences = (prefs: UserPreferences) => {
+    setGuestLanguage(prefs.language);
+    setIsDarkMode(prefs.theme === 'dark');
+    if (activeAccount) {
+      const updated: LocalAccount = { ...activeAccount, preferences: prefs };
+      setAccounts(updateLocalAccount(updated));
+    }
+  };
+
+  const handleCompleteOnboarding = (finalPrefs: UserPreferences) => {
+    if (!activeAccount) return;
+    const updated: LocalAccount = {
+      ...activeAccount,
+      onboardingCompleted: true,
+      preferences: finalPrefs,
+    };
+    setAccounts(updateLocalAccount(updated));
+    applyPreferencesToSuite(finalPrefs);
+    localStorage.setItem('haruos_active_module', finalPrefs.defaultModule);
+    setIsDarkMode(finalPrefs.theme === 'dark');
+    setIsReRunningWizard(false);
+  };
+
+  const handleSignOut = () => {
+    saveActiveAccountId(null);
+    setActiveAccountId(null);
+    setIsReRunningWizard(false);
+  };
+
+  const handleSwitchAccount = (accountId: string) => {
+    const target = accounts.find((a) => a.id === accountId);
+    if (!target) return;
+    saveActiveAccountId(target.id);
+    setActiveAccountId(target.id);
+    setIsDarkMode(target.preferences.theme === 'dark');
+    applyPreferencesToSuite(target.preferences);
+  };
+
+  const handleUpdateAccountPreferences = (prefs: UserPreferences) => {
+    if (!activeAccount) return;
+    const updated: LocalAccount = { ...activeAccount, preferences: prefs };
+    setAccounts(updateLocalAccount(updated));
+    applyPreferencesToSuite(prefs);
+    setIsDarkMode(prefs.theme === 'dark');
+  };
+
+  return (
+    <I18nProvider
+      language={effectiveLanguage}
+      measurementSystem={effectiveMeasurement}
+      timeFormat={effectiveTimeFormat}
+      onChangeLanguage={handleChangeLanguage}
+    >
+      {!activeAccount ? (
+        <LandingPage
+          existingAccounts={accounts}
+          isDarkMode={isDarkMode}
+          onToggleDarkMode={handleToggleDarkMode}
+          onAuthenticated={handleAuthenticated}
+          onQuickStartDemo={handleQuickStartDemo}
+        />
+      ) : !activeAccount.onboardingCompleted || isReRunningWizard ? (
+        <OnboardingWizard
+          account={activeAccount}
+          onLivePreviewPreferences={handleLivePreviewPreferences}
+          onComplete={handleCompleteOnboarding}
+        />
+      ) : (
+        <HaruWorkspace
+          account={activeAccount}
+          allAccounts={accounts}
+          isDarkMode={isDarkMode}
+          onToggleDarkMode={handleToggleDarkMode}
+          onUpdatePreferences={handleUpdateAccountPreferences}
+          onRerunWizard={() => setIsReRunningWizard(true)}
+          onSwitchAccount={handleSwitchAccount}
+          onSignOut={handleSignOut}
+        />
+      )}
+    </I18nProvider>
+  );
+};
+
+interface HaruWorkspaceProps {
+  account: LocalAccount;
+  allAccounts: LocalAccount[];
+  isDarkMode: boolean;
+  onToggleDarkMode: () => void;
+  onUpdatePreferences: (prefs: UserPreferences) => void;
+  onRerunWizard: () => void;
+  onSwitchAccount: (accountId: string) => void;
+  onSignOut: () => void;
+}
+
+const HaruWorkspace: React.FC<HaruWorkspaceProps> = ({
+  account,
+  allAccounts,
+  isDarkMode,
+  onToggleDarkMode,
+  onUpdatePreferences,
+  onRerunWizard,
+  onSwitchAccount,
+  onSignOut,
+}) => {
+  const { t, tr, languageMeta } = useI18n();
+
+  // Suite Module Switcher ('state' vs 'diary' vs 'review' vs 'notes')
+  const [activeModule, setActiveModule] = useState<HaruModule>(() => {
     const saved = localStorage.getItem('haruos_active_module');
-    return (saved === 'notes' || saved === 'diary') ? saved : 'diary';
+    if (saved === 'notes' || saved === 'diary' || saved === 'state' || saved === 'review') {
+      return saved;
+    }
+    return account.preferences.defaultModule || 'state';
   });
 
   useEffect(() => {
     localStorage.setItem('haruos_active_module', activeModule);
   }, [activeModule]);
 
-  // Quick Capture Modal State (Universal everywhere in HaruOs)
+  // Quick Capture & Account Preferences Modals
   const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
-  const [systemConfig] = useState<SystemConfig>(loadSystemConfig);
+  const [isPrefsModalOpen, setIsPrefsModalOpen] = useState(false);
+  const [systemConfig, setSystemConfig] = useState<SystemConfig>(loadSystemConfig);
   const [captures, setCaptures] = useState<CaptureItem[]>(loadCaptures);
+
+  // Global Cross-Page Local Pomodoro Timer
+  const pomodoro = usePomodoro(systemConfig.areas);
+  const [pomodoroToggleSignal, setPomodoroToggleSignal] = useState(0);
+
+  // Sync updated account preferences into live SystemConfig & Pomodoro settings
+  const handlePreferencesUpdated = (prefs: UserPreferences) => {
+    onUpdatePreferences(prefs);
+    setSystemConfig(loadSystemConfig());
+    pomodoro.updateSettings({
+      focusMinutes: prefs.pomodoroFocusMinutes,
+      shortBreakMinutes: prefs.pomodoroShortBreakMinutes,
+      longBreakMinutes: prefs.pomodoroLongBreakMinutes,
+    });
+  };
 
   // Notes Module State
   const [folders, setFolders] = useState<Folder[]>(loadStoredFolders);
@@ -52,26 +323,6 @@ export const App: React.FC = () => {
   });
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-  // Dark mode state (persisted in localStorage)
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('haruos_dark_mode');
-    if (saved !== null) {
-      return saved === 'true';
-    }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  // Apply dark mode class to <html> element
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    localStorage.setItem('haruos_dark_mode', String(isDarkMode));
-  }, [isDarkMode]);
-
-  // Sync Notes to localStorage
   useEffect(() => {
     saveStoredFolders(folders);
   }, [folders]);
@@ -80,7 +331,6 @@ export const App: React.FC = () => {
     saveStoredNotes(notes);
   }, [notes]);
 
-  // Sync Captures to storage
   useEffect(() => {
     saveCaptures(captures);
   }, [captures]);
@@ -88,17 +338,18 @@ export const App: React.FC = () => {
   // Global Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Cmd/Ctrl + Shift + C: Quick Capture
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
         e.preventDefault();
         setIsCaptureModalOpen(true);
       }
-      // Cmd/Ctrl + N: New Note (if in notes)
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setPomodoroToggleSignal((n) => n + 1);
+      }
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'n' && activeModule === 'notes') {
         e.preventDefault();
         handleCreateNote();
       }
-      // Cmd/Ctrl + Alt + S: Toggle Sidebar
       if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === 's' && activeModule === 'notes') {
         e.preventDefault();
         setIsSidebarOpen((prev) => !prev);
@@ -109,7 +360,6 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
-  // Handle New Capture from anywhere
   const handleSaveCapture = (item: Omit<CaptureItem, 'id' | 'createdAt' | 'processed'>) => {
     const newItem: CaptureItem = {
       ...item,
@@ -221,89 +471,158 @@ export const App: React.FC = () => {
   }, [notes, activeNoteId]);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-white dark:bg-[#151517] text-[#1c1c1e] dark:text-[#f2f2f7] antialiased select-none font-sans">
-      {/* GLOBAL HARUOS SUITE HEADER BAR - Scaled for MacBook Pro & Responsive for Mobile */}
-      <header className="h-16 px-4 sm:px-8 bg-[#f7f7fa] dark:bg-[#18181b] border-b border-[#e3e3e8] dark:border-[#2e2e32] flex items-center justify-between shrink-0 select-none z-30">
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-white dark:bg-[#000000] text-black dark:text-white antialiased select-none font-sans">
+      {/* GLOBAL HARUOS SUITE HEADER BAR - Industrial Hardware Theme */}
+      <header className="h-16 px-3 sm:px-6 lg:px-8 bg-white dark:bg-[#121214] border-b border-neutral-200/90 dark:border-neutral-800 flex items-center justify-between gap-2 sm:gap-3 shrink-0 select-none z-30">
         {/* Left: Suite Logo & Module Switcher */}
-        <div className="flex items-center space-x-3 sm:space-x-6">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-              🍎
+        <div className="flex items-center space-x-2 sm:space-x-4 min-w-0">
+          <div className="flex items-center space-x-2 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#b85d2b] flex items-center justify-center text-white font-black text-sm shadow-xs font-mono">
+              H
             </div>
-            <span className="font-bold text-base tracking-tight text-neutral-900 dark:text-neutral-100 hidden sm:inline">
-              HaruOs
+            <span className="font-black text-base tracking-tight text-black dark:text-white hidden xl:inline font-mono">
+              {t.common.appName}
             </span>
           </div>
 
-          {/* Module Switcher Tabs (Larger & More Readable) */}
-          <div className="flex items-center p-1 rounded-2xl bg-neutral-200/70 dark:bg-neutral-800/80 border border-neutral-300/40 dark:border-neutral-700/60 shadow-xs">
+          {/* Module Switcher Tabs - Tactile Capsule Pill */}
+          <nav
+            aria-label={tr('Primary modules')}
+            className="flex items-center p-1 rounded-full bg-[#f4f4f6] dark:bg-[#1c1c1e] border border-neutral-300 dark:border-neutral-800 shadow-inner overflow-x-auto scrollbar-none min-w-0"
+          >
             <button
-              onClick={() => setActiveModule('diary')}
-              className={`py-1.5 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
-                activeModule === 'diary'
-                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+              type="button"
+              onClick={() => setActiveModule('state')}
+              className={`py-1.5 px-2.5 sm:px-3.5 lg:px-4 rounded-full text-xs sm:text-sm font-black flex items-center space-x-1.5 sm:space-x-2 transition-all shrink-0 ${
+                activeModule === 'state'
+                  ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-amber-500" />
-              <span>Diary & Telemetry</span>
+              <Zap className={`w-4 h-4 ${activeModule === 'state' ? 'text-black dark:text-white' : 'text-[#b85d2b]'}`} aria-hidden="true" />
+              <span>{t.nav.state}</span>
             </button>
 
             <button
-              onClick={() => setActiveModule('notes')}
-              className={`py-1.5 px-3.5 sm:px-4.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all ${
-                activeModule === 'notes'
-                  ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+              type="button"
+              onClick={() => setActiveModule('diary')}
+              className={`py-1.5 px-2.5 sm:px-3.5 lg:px-4 rounded-full text-xs sm:text-sm font-black flex items-center space-x-1.5 sm:space-x-2 transition-all shrink-0 ${
+                activeModule === 'diary'
+                  ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
               }`}
             >
-              <FileText className="w-4 h-4 text-amber-500" />
-              <span>Notes</span>
+              <BookOpen className={`w-4 h-4 ${activeModule === 'diary' ? 'text-black dark:text-white' : 'text-[#b85d2b]'}`} aria-hidden="true" />
+              <span className="lg:hidden">{t.nav.diary}</span>
+              <span className="hidden lg:inline">{t.nav.diaryFull}</span>
             </button>
-          </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveModule('review')}
+              className={`py-1.5 px-2.5 sm:px-3.5 lg:px-4 rounded-full text-xs sm:text-sm font-black flex items-center space-x-1.5 sm:space-x-2 transition-all shrink-0 ${
+                activeModule === 'review'
+                  ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
+              }`}
+            >
+              <ClipboardCheck className={`w-4 h-4 ${activeModule === 'review' ? 'text-black dark:text-white' : 'text-[#b85d2b]'}`} aria-hidden="true" />
+              <span>{t.nav.review}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModule('notes')}
+              className={`py-1.5 px-2.5 sm:px-3.5 lg:px-4 rounded-full text-xs sm:text-sm font-black flex items-center space-x-1.5 sm:space-x-2 transition-all shrink-0 ${
+                activeModule === 'notes'
+                  ? 'bg-white dark:bg-[#27272a] text-black dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
+              }`}
+            >
+              <FileText className={`w-4 h-4 ${activeModule === 'notes' ? 'text-black dark:text-white' : 'text-[#b85d2b]'}`} aria-hidden="true" />
+              <span>{t.nav.notes}</span>
+            </button>
+          </nav>
         </div>
 
-        {/* Right: Universal Quick Capture & Theme Toggle */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        {/* Right: Cross-Page Pomodoro, Quick Capture, Theme & Account Preferences */}
+        <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          {/* Universal Cross-Page Local Pomodoro */}
+          <PomodoroHeaderControl
+            pomodoro={pomodoro}
+            areas={systemConfig.areas}
+            externalToggleSignal={pomodoroToggleSignal}
+          />
+
           {/* Universal Capture Button */}
           <button
+            type="button"
             onClick={() => setIsCaptureModalOpen(true)}
-            title="Quick Capture (Cmd+Shift+C)"
-            className="py-2 px-3.5 sm:px-4.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-bold flex items-center space-x-2 border border-amber-500/30 transition-all active:scale-95 shadow-xs"
+            aria-label={t.nav.capture}
+            title={`${t.nav.capture} (Cmd+Shift+C)`}
+            className="py-2 px-2.5 sm:px-3.5 rounded-full bg-[#b85d2b] hover:bg-[#a24f22] text-white text-xs sm:text-sm font-black flex items-center space-x-1.5 transition-all active:scale-95 shadow-xs"
           >
-            <Feather className="w-4 h-4" />
-            <span>+ Capture</span>
+            <Feather className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden md:inline">{t.nav.capture}</span>
           </button>
 
           {/* Theme Toggle */}
           <button
-            onClick={() => setIsDarkMode(!isDarkMode)}
-            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-2 sm:p-2.5 rounded-xl text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
+            type="button"
+            onClick={onToggleDarkMode}
+            aria-label={isDarkMode ? t.common.switchToLight : t.common.switchToDark}
+            title={isDarkMode ? t.common.switchToLight : t.common.switchToDark}
+            className="p-2 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
           >
-            {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+            {isDarkMode ? (
+              <Sun className="w-5 h-5 text-[#b85d2b]" aria-hidden="true" />
+            ) : (
+              <Moon className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Account & Preferences Button */}
+          <button
+            type="button"
+            onClick={() => setIsPrefsModalOpen(true)}
+            aria-label={t.nav.accountSettings}
+            title={`${account.name} • ${t.nav.accountSettings}`}
+            className="flex items-center space-x-1.5 pl-1 pr-2 sm:pr-2.5 py-1 rounded-full bg-[#f4f4f6] dark:bg-[#1c1c1e] border border-neutral-300 dark:border-neutral-800 hover:border-[#b85d2b] transition-colors"
+          >
+            <span className="w-7 h-7 rounded-full bg-black dark:bg-white text-white dark:text-black font-mono font-black text-[11px] flex items-center justify-center shrink-0">
+              {getAvatarInitials(account.name)}
+            </span>
+            <span className="text-[11px] font-mono font-black text-neutral-700 dark:text-neutral-300 hidden sm:inline">
+              {languageMeta.shortCode}
+            </span>
           </button>
         </div>
       </header>
 
       {/* SUITE CONTENT AREA */}
       <div className="flex-1 flex overflow-hidden">
-        {/* MODULE 1: DIARY & TELEMETRY */}
+        {activeModule === 'state' && (
+          <StateModule
+            systemConfig={systemConfig}
+            onOpenGlobalCapture={() => setIsCaptureModalOpen(true)}
+          />
+        )}
+
         {activeModule === 'diary' && (
           <DiaryModule onOpenQuickCapture={() => setIsCaptureModalOpen(true)} />
         )}
 
-        {/* MODULE 2: NOTES APP (Apple Notes + Notion Hybrid) */}
+        {activeModule === 'review' && <ReviewModule />}
+
         {activeModule === 'notes' && (
           <div className="flex-1 flex h-full overflow-hidden">
-            {/* Sidebar */}
             {isSidebarOpen && (
               <Sidebar
                 folders={folders}
                 notes={notes}
                 currentFilter={currentFilter}
                 isDarkMode={isDarkMode}
-                onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
+                onToggleDarkMode={onToggleDarkMode}
                 onSelectFilter={setCurrentFilter}
                 onCreateFolder={handleCreateFolder}
                 onRenameFolder={handleRenameFolder}
@@ -313,12 +632,11 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Reopen Sidebar Button */}
             {!isSidebarOpen && (
               <div className="h-full border-r border-[#e3e3e8] dark:border-[#2e2e32] px-2 py-3 bg-[#f4f4f7] dark:bg-[#1c1c1e] flex flex-col items-center shrink-0">
                 <button
                   onClick={() => setIsSidebarOpen(true)}
-                  title="Expand Sidebar"
+                  title={tr('Expand Sidebar')}
                   className="p-2 rounded-xl hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 transition-colors"
                 >
                   <PanelLeft className="w-5 h-5" />
@@ -326,7 +644,6 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* Notes List */}
             <NotesList
               notes={notes}
               folders={folders}
@@ -338,7 +655,6 @@ export const App: React.FC = () => {
               onDeleteNote={handleDeleteNote}
             />
 
-            {/* Editor Canvas */}
             <Editor
               note={activeNote}
               folders={folders}
@@ -357,6 +673,45 @@ export const App: React.FC = () => {
         onClose={() => setIsCaptureModalOpen(false)}
         onSaveCapture={handleSaveCapture}
         areas={systemConfig.areas}
+        onCreateNote={(title, content) => {
+          const newNote: Note = {
+            id: `note-${Date.now()}`,
+            folderId: 'notes',
+            title,
+            content,
+            isPinned: false,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          };
+          setNotes((prev) => [newNote, ...prev]);
+          setActiveNoteId(newNote.id);
+          setActiveModule('notes');
+        }}
+      />
+
+      {/* NATIVE ACCOUNT & PREFERENCES DIALOG */}
+      <AccountPreferencesModal
+        isOpen={isPrefsModalOpen}
+        account={account}
+        allAccounts={allAccounts}
+        onClose={() => setIsPrefsModalOpen(false)}
+        onUpdatePreferences={handlePreferencesUpdated}
+        onRerunWizard={onRerunWizard}
+        onSwitchAccount={onSwitchAccount}
+        onSignOut={onSignOut}
+      />
+
+      {/* OPTIONAL PINNED FLOATING MINI-TIMER (PERSISTS ACROSS ALL PAGES) */}
+      <PomodoroFloatingWidget
+        pomodoro={pomodoro}
+        onExpandPanel={() => setPomodoroToggleSignal((n) => n + 1)}
+      />
+
+      {/* PERSISTENT TOP-LAYER COMPLETION NOTIFICATION TOAST */}
+      <PomodoroCompletionToast
+        event={isCaptureModalOpen || isPrefsModalOpen ? null : pomodoro.completionEvent}
+        onStartNext={pomodoro.start}
+        onDismiss={pomodoro.dismissCompletionEvent}
       />
     </div>
   );

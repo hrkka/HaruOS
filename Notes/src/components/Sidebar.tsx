@@ -12,6 +12,7 @@ import {
 import type { Folder, Note, ViewFilter } from '../types/notes';
 import { FolderTree } from './FolderTree';
 import { exportAllData, importAllData } from '../services/storage';
+import { useI18n } from '../i18n/I18nContext';
 
 interface SidebarProps {
   folders: Folder[];
@@ -40,6 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onDataImported,
   onCloseSidebar,
 }) => {
+  const { t, tr } = useI18n();
   const [isCreatingRoot, setIsCreatingRoot] = useState(false);
   const [rootFolderName, setRootFolderName] = useState('');
 
@@ -89,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           if (result) {
             onDataImported(result);
           } else {
-            alert('Could not parse the notes backup file.');
+            alert(tr('Could not parse the notes backup file.'));
           }
         };
         reader.readAsText(file);
@@ -112,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div className="flex flex-col">
             <span className="font-semibold text-sm tracking-tight text-[#1c1c1e] dark:text-[#f2f2f7]">
-              Haru Notes
+              {tr('Haru Notes')}
             </span>
           </div>
         </div>
@@ -121,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Light / Dark Mode Toggle */}
           <button
             onClick={onToggleDarkMode}
-            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            title={isDarkMode ? tr('Switch to Light Mode') : tr('Switch to Dark Mode')}
             className="p-2 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 transition-colors"
           >
             {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
@@ -130,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {onCloseSidebar && (
             <button
               onClick={onCloseSidebar}
-              title="Toggle sidebar (Cmd+Alt+S)"
+              title={tr('Toggle sidebar (Cmd+Alt+S)')}
               className="p-2 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 transition-colors"
             >
               <PanelLeftClose className="w-4 h-4" />
@@ -154,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <div className="flex items-center space-x-2.5">
               <FileText className="w-5 h-5 text-amber-500 shrink-0" />
-              <span className="text-sm">All Notes</span>
+              <span className="text-sm">{t.modules.notes.allNotes}</span>
             </div>
             <span className="text-xs text-[#8e8e93] font-medium px-2 py-0.5 rounded-full bg-neutral-200/50 dark:bg-neutral-800/60">
               {totalNotes}
@@ -172,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <div className="flex items-center space-x-2.5">
               <Pin className="w-5 h-5 text-amber-500 shrink-0 fill-amber-500/20" />
-              <span className="text-sm">Pinned Notes</span>
+              <span className="text-sm">{t.modules.notes.pinnedNotes}</span>
             </div>
             <span className="text-xs text-[#8e8e93] font-medium px-2 py-0.5 rounded-full bg-neutral-200/50 dark:bg-neutral-800/60">
               {pinnedNotesCount}
@@ -184,11 +186,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div>
           <div className="flex items-center justify-between px-3 mb-2">
             <span className="text-xs font-semibold tracking-wider text-[#8e8e93] dark:text-[#98989f] uppercase">
-              Folders
+              {t.modules.notes.folders}
             </span>
             <button
               onClick={() => setIsCreatingRoot(true)}
-              title="Create Root Folder"
+              title={tr('Create Root Folder')}
               className="p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 text-[#8e8e93] hover:text-[#1c1c1e] dark:hover:text-white transition-colors"
             >
               <FolderPlus className="w-4 h-4" />
@@ -204,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <input
                 type="text"
                 autoFocus
-                placeholder="Folder name..."
+                placeholder={tr('Folder name...')}
                 value={rootFolderName}
                 onChange={(e) => setRootFolderName(e.target.value)}
                 onBlur={handleConfirmRootCreate}
@@ -237,20 +239,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="flex items-center space-x-1.5 text-sm text-amber-600 dark:text-amber-400 font-semibold hover:underline"
         >
           <FolderPlus className="w-4 h-4" />
-          <span>New Folder</span>
+          <span>{tr('New Folder')}</span>
         </button>
 
         <div className="flex items-center space-x-1.5">
           <button
             onClick={handleExport}
-            title="Export all notes (JSON backup)"
+            title={tr('Export all notes (JSON backup)')}
             className="p-2 rounded-lg hover:bg-neutral-300/60 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
           >
             <Download className="w-4 h-4" />
           </button>
           <button
             onClick={handleImport}
-            title="Import notes backup"
+            title={tr('Import notes backup')}
             className="p-2 rounded-lg hover:bg-neutral-300/60 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
           >
             <Upload className="w-4 h-4" />

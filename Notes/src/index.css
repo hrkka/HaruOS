@@ -2,6 +2,18 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-industrial-bg: #ffffff;
+  --color-industrial-card: #ffffff;
+  --color-industrial-card-tactile: #f4f4f6;
+  --color-industrial-card-dark: #18181b;
+  --color-industrial-terracotta: #b85d2b;
+  --color-industrial-terracotta-hover: #a54f21;
+  --color-industrial-terracotta-light: rgba(184, 93, 43, 0.15);
+  --color-industrial-black: #000000;
+  --color-industrial-muted: #8e8e93;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -12,14 +24,90 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  html.dark, html.dark body, html.dark #root {
+    background-color: #000000;
+    color: #ffffff;
+    color-scheme: dark;
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", -apple-system, system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.015em;
   }
+}
+
+/* Industrial Hardware Dark Mode Adaptations */
+:where(.dark, .dark *) .bg-white:not([class*="dark:bg-"]) {
+  background-color: #18181b;
+}
+
+:where(.dark, .dark *) .text-black:not([class*="dark:text-"]) {
+  color: #ffffff;
+}
+
+:where(.dark, .dark *) .border-neutral-300:not([class*="dark:border-"]),
+:where(.dark, .dark *) .border-neutral-200:not([class*="dark:border-"]),
+:where(.dark, .dark *) .border-neutral-300\/80:not([class*="dark:border-"]),
+:where(.dark, .dark *) .border-neutral-200\/90:not([class*="dark:border-"]) {
+  border-color: #27272a;
+}
+
+:where(.dark, .dark *) .bg-\[\#f4f4f6\]:not([class*="dark:bg-"]) {
+  background-color: #202023;
+}
+
+:where(.dark, .dark *) .text-neutral-600:not([class*="dark:text-"]),
+:where(.dark, .dark *) .text-neutral-700:not([class*="dark:text-"]) {
+  color: #a1a1aa;
+}
+
+:where(.dark, .dark *) .text-neutral-900:not([class*="dark:text-"]),
+:where(.dark, .dark *) .text-neutral-800:not([class*="dark:text-"]) {
+  color: #f4f4f5;
+}
+
+:where(.dark, .dark *) .text-neutral-950:not([class*="dark:text-"]) {
+  color: #ffffff;
+}
+
+:where(.dark, .dark *) .bg-neutral-50:not([class*="dark:bg-"]),
+:where(.dark, .dark *) .bg-neutral-100:not([class*="dark:bg-"]),
+:where(.dark, .dark *) .bg-\[\#f8f8fa\]:not([class*="dark:bg-"]) {
+  background-color: #202023;
+}
+
+:where(.dark, .dark *) select {
+  background-color: #202023;
+  color: #ffffff;
+}
+
+:where(.dark, .dark *) select option {
+  background-color: #18181b;
+  color: #ffffff;
+}
+
+:where(.dark, .dark *) input::placeholder,
+:where(.dark, .dark *) textarea::placeholder {
+  color: #71717a;
+}
+
+:where(.dark, .dark *) .hover\:bg-neutral-100:hover:not([class*="dark:hover:bg-"]),
+:where(.dark, .dark *) .hover\:bg-neutral-200\/60:hover:not([class*="dark:hover:bg-"]) {
+  background-color: #27272a;
+}
+
+:where(.dark, .dark *) .hover\:text-black:hover:not([class*="dark:hover:text-"]) {
+  color: #ffffff;
+}
+
+:where(.dark, .dark *) .hover\:border-neutral-400:hover:not([class*="dark:hover:border-"]) {
+  border-color: #3f3f46;
 }
 
 /* Apple Notes macOS Scrollbars */
@@ -36,4 +124,563 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(120, 120, 128, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Visually hidden utility (accessible to screen readers) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* High-contrast keyboard focus ring for buttons, links, and selects */
+:where(button, a, select):focus-visible {
+  outline: 2px solid #b85d2b;
+  outline-offset: 2px;
+}
+
+/* Theme-colored typing caret on text inputs and editors (no distracting focus box) */
+:where(input, textarea) {
+  caret-color: #b85d2b;
+}
+
+:where(input, textarea):focus,
+:where(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* ============================================================================
+   POMODORO POPOVER PANEL (Native Popover API + CSS Anchor Positioning)
+   ============================================================================ */
+.pomodoro-popover {
+  padding: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    display 180ms ease,
+    overlay 180ms ease;
+  transition-behavior: allow-discrete;
+}
+
+.pomodoro-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .pomodoro-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@supports (position-area: block-end) {
+  @media (min-width: 640px) {
+    [popover].pomodoro-popover {
+      inset: auto;
+      margin: 0;
+      margin-block-start: 0.625rem;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+}
+
+@supports not (position-area: block-end) {
+  @media (min-width: 640px) {
+    [popover].pomodoro-popover {
+      position: fixed;
+      inset: 4.5rem 1.5rem auto auto;
+      margin: 0;
+    }
+  }
+}
+
+/* Mobile bottom-sheet layout for Pomodoro popover */
+@media (max-width: 639px) {
+  [popover].pomodoro-popover {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem 0.75rem;
+    width: auto;
+    max-width: calc(100vw - 1.5rem);
+    margin: 0;
+  }
+}
+
+/* ============================================================================
+   POMODORO COMPLETION TOAST (popover="manual" Top-Layer Notification)
+   ============================================================================ */
+[popover].pomodoro-toast {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  max-width: calc(100vw - 2rem);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    display 200ms ease,
+    overlay 200ms ease;
+  transition-behavior: allow-discrete;
+}
+
+[popover].pomodoro-toast:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  [popover].pomodoro-toast:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pomodoro-popover,
+  [popover].pomodoro-toast {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   NATIVE MODAL DIALOGS (Account / Auth / Preferences)
+   ============================================================================ */
+dialog.haru-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: visible;
+}
+
+dialog.haru-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.haru-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ============================================================================
+   POST-INTERACTION FORM VALIDATION (:user-invalid / :user-valid)
+   ============================================================================ */
+.haru-input-error {
+  display: none;
+}
+
+.haru-validated-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+}
+
+.haru-validated-input:is(:user-invalid, .user-invalid-fallback) ~ .haru-input-error {
+  display: flex;
+}
+
+.haru-validated-input:user-valid {
+  border-color: #059669;
+}
+
+/* ============================================================================
+   RESPONSIVE MARKDOWN TABLES (Container Query + Sticky Headers)
+   ============================================================================ */
+.haru-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(480px, 75dvh);
+  container-type: inline-size;
+}
+
+.haru-table-wrapper:focus-visible {
+  outline: 2px solid #b85d2b;
+  outline-offset: 2px;
+}
+
+@container (width < 420px) {
+  .haru-table-wrapper table,
+  .haru-table-wrapper thead,
+  .haru-table-wrapper tbody,
+  .haru-table-wrapper tr,
+  .haru-table-wrapper th,
+  .haru-table-wrapper td {
+    display: block;
+  }
+
+  .haru-table-wrapper thead {
+    display: none;
+  }
+
+  .haru-table-wrapper tr {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid rgba(163, 163, 163, 0.35);
+  }
+
+  .haru-table-wrapper td {
+    border: none !important;
+    padding: 0.25rem 0 !important;
+    text-align: left !important;
+  }
+
+  .haru-table-wrapper td::before {
+    content: attr(data-label) ": ";
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #b85d2b;
+    margin-inline-end: 0.35rem;
+  }
+}
+
+/* Accessible toolbar button sizing & separator rules */
+[role="toolbar"] button {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+}
+
+@media (pointer: coarse) {
+  [role="toolbar"] button {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+}
+
+/* ============================================================================
+   HARU NOTES LIVE RICH EDITOR (TipTap / ProseMirror)
+   ============================================================================ */
+.haru-prosemirror {
+  outline: none !important;
+  box-shadow: none !important;
+  caret-color: #b85d2b;
+  min-height: 460px;
+  line-height: 1.8;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.haru-prosemirror:focus,
+.haru-prosemirror:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.haru-prosemirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #a3a3a3;
+  pointer-events: none;
+  height: 0;
+}
+
+.dark .haru-prosemirror p.is-editor-empty:first-child::before {
+  color: #52525b;
+}
+
+.haru-prosemirror h1 {
+  font-size: 1.875rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.haru-prosemirror h2 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.haru-prosemirror h3 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.haru-prosemirror h4,
+.haru-prosemirror h5,
+.haru-prosemirror h6 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.haru-prosemirror p {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.haru-prosemirror strong {
+  font-weight: 800;
+  color: #000000;
+}
+
+.dark .haru-prosemirror strong {
+  color: #ffffff;
+}
+
+.haru-prosemirror em {
+  font-style: italic;
+}
+
+.haru-prosemirror s {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.haru-prosemirror u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.haru-prosemirror a {
+  color: #b85d2b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.dark .haru-prosemirror a {
+  color: #f09b6c;
+}
+
+.haru-prosemirror code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
+  background: #f4f4f6;
+  color: #b85d2b;
+}
+
+.dark .haru-prosemirror code {
+  background: #27272a;
+  color: #f09b6c;
+}
+
+.haru-prosemirror pre {
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.875rem;
+  background: #f4f4f6;
+  border: 1px solid #e4e4e7;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.dark .haru-prosemirror pre {
+  background: #1c1c1e;
+  border-color: #2e2e32;
+}
+
+.haru-prosemirror pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.haru-prosemirror blockquote {
+  margin: 0.9rem 0;
+  padding: 0.45rem 1rem;
+  border-left: 4px solid #b85d2b;
+  background: rgba(184, 93, 43, 0.06);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: #52525b;
+  font-style: italic;
+}
+
+.dark .haru-prosemirror blockquote {
+  background: rgba(184, 93, 43, 0.12);
+  color: #d4d4d8;
+}
+
+.haru-prosemirror hr {
+  margin: 1.5rem 0;
+  border: none;
+  border-top: 1px solid #e4e4e7;
+}
+
+.dark .haru-prosemirror hr {
+  border-top-color: #2e2e32;
+}
+
+.haru-prosemirror ul:not([data-type="taskList"]) {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.haru-prosemirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.haru-prosemirror li {
+  margin: 0.2rem 0;
+}
+
+.haru-prosemirror li p {
+  margin: 0.15rem 0;
+}
+
+/* Interactive TipTap Task Lists (Checklists) */
+.haru-prosemirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.5rem 0;
+}
+
+.haru-prosemirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.35rem 0;
+}
+
+.haru-prosemirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.32rem;
+  user-select: none;
+  cursor: pointer;
+}
+
+.haru-prosemirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #b85d2b;
+  cursor: pointer;
+  border-radius: 0.3rem;
+}
+
+.haru-prosemirror ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.haru-prosemirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+/* Live Editable Tables inside TipTap */
+.haru-prosemirror .tableWrapper {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-radius: 0.875rem;
+  border: 1px solid #d4d4d8;
+}
+
+.dark .haru-prosemirror .tableWrapper {
+  border-color: #3f3f46;
+}
+
+.haru-prosemirror table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: auto;
+  margin: 0;
+  font-size: 0.925rem;
+}
+
+.haru-prosemirror th,
+.haru-prosemirror td {
+  border: 1px solid #e4e4e7;
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
+  min-width: 90px;
+  position: relative;
+}
+
+.dark .haru-prosemirror th,
+.dark .haru-prosemirror td {
+  border-color: #2e2e32;
+}
+
+.haru-prosemirror th {
+  background: #f4f4f6;
+  font-weight: 700;
+  text-align: left;
+  color: #18181b;
+}
+
+.dark .haru-prosemirror th {
+  background: #232327;
+  color: #f4f4f5;
+}
+
+.haru-prosemirror td p,
+.haru-prosemirror th p {
+  margin: 0;
+}
+
+.haru-prosemirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(184, 93, 43, 0.14);
+  pointer-events: none;
+}
+
+/* ============================================================================
+   KATEX LATEX MATH STYLING (Light & Dark Mode)
+   ============================================================================ */
+.haru-math-inline .katex {
+  font-size: 1.04em;
+  color: #18181b;
+}
+
+.dark .haru-math-inline .katex,
+.dark .haru-math-block .katex,
+.dark .katex {
+  color: #f4f4f5;
+}
+
+.haru-math-block .katex-display {
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+}
+
+.haru-math-block .katex {
+  font-size: 1.15em;
 }
