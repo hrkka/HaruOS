@@ -8,6 +8,21 @@ Built with **React 19**, **TypeScript**, **Tailwind CSS v4**, **TipTap (ProseMir
 
 ---
 
+## Screenshots
+
+### Haru Notes — WYSIWYG Editor with Offline KaTeX LaTeX Math, Interactive Tables & Checklists (Dark Mode)
+![Haru Notes WYSIWYG with LaTeX Math and Tables](docs/screenshots/03-notes-latex-table-dark.png)
+
+| Live Split View (Visual + Markdown — Light Mode) | State Telemetry Check-in (Dark Mode) |
+| --- | --- |
+| ![Haru Notes Split View](docs/screenshots/04-notes-split-light.png) | ![State Telemetry Dashboard](docs/screenshots/01-state-telemetry-dark.png) |
+
+| Diary & Life Telemetry Dashboard (Light Mode) | Weekly Review Engine (Light Mode) |
+| --- | --- |
+| ![Diary Dashboard](docs/screenshots/02-diary-dashboard-light.png) | ![Weekly Review Engine](docs/screenshots/05-weekly-review-light.png) |
+
+---
+
 ## Key Features
 
 ### 1. Four Integrated Modules
