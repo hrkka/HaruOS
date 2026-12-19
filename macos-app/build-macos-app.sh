@@ -24,18 +24,36 @@ echo "==> 4. Generating custom terracotta HaruOs macOS icon (.icns)..."
 swift "$MACOS_DIR/generate-icon.swift" "$BUILD_TMP/AppIcon.iconset"
 iconutil -c icns "$BUILD_TMP/AppIcon.iconset" -o "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 
-echo "==> 5. Compiling native macOS Swift binary (WKWebView + Disk Sync)..."
+echo "==> 5. Compiling Universal macOS Swift binary (Apple Silicon arm64 + Intel x86_64)..."
 swiftc -O \
+  -target arm64-apple-macos13.0 \
   -framework Cocoa \
   -framework WebKit \
   "$MACOS_DIR/HaruOsApp.swift" \
-  -o "$APP_BUNDLE/Contents/MacOS/HaruOs"
+  -o "$BUILD_TMP/HaruOs-arm64"
 
-echo "==> 6. Ad-hoc signing HaruOs.app for local macOS launch..."
+swiftc -O \
+  -target x86_64-apple-macos13.0 \
+  -framework Cocoa \
+  -framework WebKit \
+  "$MACOS_DIR/HaruOsApp.swift" \
+  -o "$BUILD_TMP/HaruOs-x86_64"
+
+lipo -create \
+  "$BUILD_TMP/HaruOs-arm64" \
+  "$BUILD_TMP/HaruOs-x86_64" \
+  -output "$APP_BUNDLE/Contents/MacOS/HaruOs"
+
+chmod +x "$APP_BUNDLE/Contents/MacOS/HaruOs"
+
+echo "==> 6. Verifying Universal Mach-O architectures..."
+lipo -info "$APP_BUNDLE/Contents/MacOS/HaruOs"
+
+echo "==> 7. Ad-hoc signing HaruOs.app..."
 codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null 2>&1 || true
 
 rm -rf "$BUILD_TMP"
 
 echo ""
-echo "✓ Built native app: $APP_BUNDLE"
+echo "✓ Built Universal native app (arm64 + x86_64): $APP_BUNDLE"
 echo "✓ Local data saves automatically to: $HOME/Documents/HaruOsData"

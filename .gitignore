@@ -4,10 +4,12 @@
 .LSOverride
 ._*
 
-# Compiled native macOS app bundle & icon build cache
+# Compiled native macOS app bundle, DMG & build caches
 HaruOs.app/
 macos-app/.build/
+macos-app/.dmg-stage/
 *.icns
+*.dmg
 
 # Node / Vite build outputs
 Notes/node_modules/

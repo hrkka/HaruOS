@@ -80,19 +80,21 @@ npm install
 npm run dev
 ```
 
-### Build the Native macOS App (`HaruOs.app`)
+### Build the Universal macOS App & DMG (Apple Silicon + Intel)
 
-Requires macOS with Xcode Command Line Tools (`swiftc`) and Node.js:
+Requires macOS with Xcode Command Line Tools (`swiftc`, `lipo`, `hdiutil`) and Node.js:
 
 ```bash
+# Build Universal HaruOs.app (arm64 + x86_64)
 bash macos-app/build-macos-app.sh
+
+# Or build the compressed drag-to-Applications Universal DMG
+bash macos-app/build-dmg.sh
 ```
 
-This builds the Vite production bundle, generates the app icon, compiles the Swift binary, ad-hoc signs `HaruOs.app`, and outputs a self-contained app bundle ready to copy to `/Applications`:
+This builds the Vite production bundle, generates the app icon, compiles a Universal Mach-O binary (`arm64` + `x86_64`, macOS 13.0+), ad-hoc signs `HaruOs.app`, and creates `HaruOs-1.0.0-universal.dmg`.
 
-```bash
-ditto HaruOs.app /Applications/HaruOs.app
-```
+> **First launch note (Gatekeeper):** Because open-source builds are ad-hoc signed rather than Apple-notarized, macOS may ask for confirmation on first launch. Right-click `HaruOs.app` → **Open**, or run `xattr -cr /Applications/HaruOs.app`.
 
 ---
 
